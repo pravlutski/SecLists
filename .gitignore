@@ -1,3 +1,26 @@
+# Логи
+logs/*.log
+
+# Конфигурационные файлы с секретами
+config/settings.local.php
+
+# Временные файлы
+*.tmp
+*.temp
+
+# IDE файлы
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Системные файлы
 .DS_Store
-.*.icloud
-.gitkeep
+Thumbs.db
+
+# Отчеты
+*.report
+*.json
+
+# Кэш
+cache/
