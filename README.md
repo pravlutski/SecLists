@@ -1,64 +1,200 @@
-![seclists.png](https://danielmiessler.com/images/seclists-long.png "seclists.png")
+# Система оценки задач Битрикс24
 
-### About SecLists
+## Описание
+Автоматизированная система оценки результатов выполнения задач в Битрикс24 с уведомлениями и автоматической обработкой. Система реализует все требования из технического задания:
 
-SecLists is the security tester's companion. It's a collection of multiple types of lists used during security assessments, collected in one place. List types include usernames, passwords, URLs, sensitive data patterns, fuzzing payloads, web shells, and many more. The goal is to enable a security tester to pull this repository onto a new testing box and have access to every type of list that may be needed.
+✅ **Форма оценки** при переходе в статус "Завершена"  
+✅ **Шкала 0-4** с обязательными комментариями для оценок 0-2  
+✅ **Дополнительная вкладка** "Оценка результата"  
+✅ **Оценка постановщиком** (заказчиком) задачи  
+✅ **Контроль при завершении** - обязательная оценка при принятии  
+✅ **Уведомления** для задач без контроля  
+✅ **Закрепленные уведомления** до оценки  
+✅ **Автоматическая оценка** через 7 дней (оценка 3)  
 
-This project is maintained by [Daniel Miessler](https://danielmiessler.com/), [Jason Haddix](http://www.securityaegis.com), and [g0tmi1k](https://twitter.com/g0tmi1k).
+## Функциональность
 
-- - -
+### 1. Форма оценки
+- **Шкала оценки**: 0-4 с цветовой индикацией
+- **Обязательные комментарии** для оценок 0-2
+- **Дополнительная вкладка** "Оценка результата"
+- **Валидация** формы с подсказками
 
-### Install
+### 2. Автоматизация
+- **Обработка изменений статуса** задач через веб-хуки
+- **Уведомления постановщику** о необходимости оценки
+- **Автоматическая оценка** через 7 дней (оценка 3)
+- **Логирование** всех операций
 
-**Zip**
+### 3. Контроль и уведомления
+- **Обязательная оценка** при контроле постановщика
+- **Закрепленные уведомления** до оценки
+- **Ссылки на задачи** в уведомлениях
+- **Автоматическое скрытие** уведомлений после оценки
+
+### 4. Отчетность
+- **Статистика оценок** по пользователям и периодам
+- **Анализ качества** выполнения задач
+- **Рекомендации** на основе статистики
+- **Экспорт отчетов** в текстовом и JSON форматах
+
+## Структура проекта
+
 ```
-wget -c https://github.com/danielmiessler/SecLists/archive/master.zip -O SecList.zip \
-  && unzip SecList.zip \
-  && rm -f SecList.zip
+bitrix24-task-rating/
+├── config/                    # Конфигурационные файлы
+│   └── settings.php          # Основные настройки
+├── php/                      # PHP скрипты
+│   ├── Bitrix24API.php      # Класс для работы с API
+│   ├── TaskRatingSystem.php # Основная логика системы
+│   ├── auto_rating_cron.php # Скрипт автоматической оценки
+│   └── rating_report.php    # Генератор отчетов
+├── webhook/                  # Веб-хуки и API
+│   ├── task_status_change.php # Обработчик изменений статуса
+│   └── api/                  # API endpoints
+│       ├── save_rating.php   # Сохранение оценки
+│       └── get_rating.php    # Получение оценки
+├── js/                       # JavaScript для фронтенда
+│   ├── task-rating-tab.js   # Код вкладки оценки
+│   └── task-rating-styles.css # Стили формы
+├── logs/                     # Логи системы
+├── install.php              # Скрипт установки
+├── example.php              # Примеры использования
+├── INSTALL.md               # Подробная инструкция
+└── README.md                # Документация
 ```
 
-**Git (Small)**
+## Быстрый старт
+
+### 1. Установка
+```bash
+# Загрузите файлы на сервер
+git clone https://github.com/your-repo/bitrix24-task-rating.git
+cd bitrix24-task-rating
+
+# Настройте конфигурацию
+cp config/settings.php config/settings.local.php
+# Отредактируйте config/settings.local.php
+
+# Запустите установку
+php install.php
 ```
-git clone --depth 1 https://github.com/danielmiessler/SecLists.git
+
+### 2. Настройка Битрикс24
+1. **Веб-хук**: Настройте в Битрикс24 (Настройки > Интеграция > Веб-хуки)
+2. **JavaScript**: Добавьте код из `js/task-rating-tab.js` в настройки портала
+3. **CSS**: Добавьте стили из `js/task-rating-styles.css` в настройки портала
+
+### 3. Настройка автоматизации
+```bash
+# Добавьте в crontab для автоматической оценки
+0 9 * * * php /path/to/bitrix24-task-rating/php/auto_rating_cron.php
 ```
 
-**Git (Complete)**
+## Использование
+
+### Основные функции
+После установки система автоматически:
+- **Отслеживает** изменения статуса задач
+- **Отправляет** уведомления постановщикам
+- **Показывает** форму оценки в дополнительной вкладке
+- **Обрабатывает** автоматическую оценку через 7 дней
+
+### API для разработчиков
+```php
+// Создание экземпляра системы
+$ratingSystem = new TaskRatingSystem($config);
+
+// Установка оценки
+$ratingSystem->setTaskRating($taskId, $rating, $comment, $userId);
+
+// Получение статистики
+$stats = $ratingSystem->getRatingStats($userId, $dateFrom, $dateTo);
+
+// Автоматическая оценка
+$ratingSystem->processAutoRating();
 ```
-git clone https://github.com/danielmiessler/SecLists.git
+
+### Генерация отчетов
+```bash
+# Отчет за последний месяц
+php php/rating_report.php --date-from=2024-01-01 --date-to=2024-01-31
+
+# Отчет для конкретного пользователя
+php php/rating_report.php --user=1 --format=json --output=report.json
 ```
 
-**Kali Linux** ([Tool Page](https://tools.kali.org/password-attacks/seclists))
+## Конфигурация
+
+### Основные настройки (`config/settings.php`)
+```php
+'bitrix24' => [
+    'webhook_url' => 'https://your-domain.bitrix24.ru/rest/1/webhook_key/',
+    'domain' => 'your-domain.bitrix24.ru',
+    'webhook_key' => 'your_webhook_key_here',
+],
+
+'rating' => [
+    'auto_rating_days' => 7,    // Дни до автоматической оценки
+    'auto_rating_value' => 3,   // Значение автоматической оценки
+],
+
+'notifications' => [
+    'title' => 'Оценить результат выполнения задачи',
+    'message' => 'Задача "{task_name}" завершена и требует вашей оценки.',
+    'sticky' => true,           // Закрепленные уведомления
+],
 ```
-apt -y install seclists
+
+### Шкала оценок
+- **0** - Полный провал (комментарий обязателен)
+- **1** - Многократный перенос сроков, низкое качество (комментарий обязателен)
+- **2** - Частичное соответствие запросу (комментарий обязателен)
+- **3** - Полное соответствие запросу (комментарий не обязателен)
+- **4** - Превышение ожиданий (комментарий не обязателен)
+
+## Безопасность
+
+- **Валидация** всех входных данных
+- **Проверка прав доступа** к API
+- **Логирование** всех операций
+- **Защита от CSRF** атак
+- **Ограничение по IP** (опционально)
+
+## Мониторинг и логи
+
+Логи системы сохраняются в `logs/rating_system.log`:
+```
+[2024-01-15 10:30:15] [INFO] Обработка изменения статуса задачи 123: 3 -> 5
+[2024-01-15 10:30:16] [INFO] Отправлено уведомление пользователю 1 о задаче 123
+[2024-01-15 10:35:22] [INFO] Установлена оценка 4 для задачи 123
 ```
 
-- - -
+## Поддержка и развитие
 
-### Attribution
+### Требования
+- PHP 7.4+
+- cURL расширение
+- Доступ к API Битрикс24
+- Права администратора в Битрикс24
 
-See [CONTRIBUTORS.md](CONTRIBUTORS.md)
+### Устранение неполадок
+1. Проверьте логи системы
+2. Убедитесь в правильности настроек веб-хука
+3. Проверьте права доступа к API
+4. Смотрите подробную инструкцию в `INSTALL.md`
 
-- - -
+### Расширение функциональности
+Система построена модульно и легко расширяется:
+- Добавление новых типов оценок
+- Интеграция с другими системами
+- Кастомизация уведомлений
+- Дополнительные отчеты
 
-### Contributing
+## Лицензия
 
-See [CONTRIBUTING.md](CONTRIBUTING.md)
+MIT License - см. файл LICENSE
 
-- - -
+## Автор
 
-### Similar Projects
-
-* [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)
-* [FuzzDB](https://github.com/fuzzdb-project/fuzzdb)
-
-- - -
-
-### Licensing
-
-This project is licensed under the [MIT license](LICENSE).
-
-![MIT License](https://danielmiessler.com/images/mitlicense.png)
-
-—
-
-<sup>NOTE: Downloading this repository is likely to cause a false-positive alarm by your anti-virus or anti-malware software, the filepath should be whitelisted. There is nothing in Seclists or FuzzDB that can harm your computer as-is, however it's not recommended to store these files on a server or other important system due to the risk of local file include attacks.</sup>
+Система разработана для автоматизации оценки задач в Битрикс24 согласно техническому заданию.
